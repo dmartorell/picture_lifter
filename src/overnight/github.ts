@@ -25,7 +25,7 @@ export class GitHubClient implements GitHubPort {
   }
 
   async getOpenBlockerCount(issueNumber: number): Promise<number> {
-    const output = await this.run(["api", `repos/{owner}/{repo}/issues/${issueNumber}/dependencies`, "--jq", ".blocked_by | length"]);
+    const output = await this.run(["api", `repos/{owner}/{repo}/issues/${issueNumber}`, "--jq", ".issue_dependencies_summary.blocked_by | length"]);
     return Number.parseInt(output.trim(), 10) || 0;
   }
 

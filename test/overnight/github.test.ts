@@ -17,7 +17,7 @@ it("lists only ready open issues without native blockers", async () => {
   await expect(client.listReadyIssues()).resolves.toEqual([
     { number: 8, title: "ready", body: "body", labels: ["ready-for-agent"], openBlockerCount: 0 },
   ]);
-  expect(calls).toContainEqual(["api", "repos/{owner}/{repo}/issues/8/dependencies", "--jq", ".blocked_by | length"]);
+  expect(calls).toContainEqual(["api", "repos/{owner}/{repo}/issues/8", "--jq", ".issue_dependencies_summary.blocked_by | length"]);
 });
 
 describe("GitHubClient mutations", () => {
