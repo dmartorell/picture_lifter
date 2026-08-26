@@ -17,9 +17,12 @@ export class Runner {
 
   async run(): Promise<void> {
     const state = await this.stateStore.load();
-    const issue = await this.scheduler.next(state);
-    if (issue === undefined) return;
-    await this.process(issue, state);
+    while (true) {
+      const issue = await this.scheduler.next(state);
+      if (issue === undefined) return;
+      await this.process(issue, state);
+      Object.assign(state, await this.stateStore.load());
+    }
   }
 
   private async process(issue: RunnerIssue, state: RunnerState): Promise<void> {
