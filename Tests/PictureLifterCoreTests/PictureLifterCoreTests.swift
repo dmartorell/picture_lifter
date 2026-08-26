@@ -1,0 +1,164 @@
+import Foundation
+import Testing
+@testable import PictureLifterCore
+
+private actor TestLibrary: PhotoLibrary {
+    var unavailable: Set<String> = []; var deleted: Set<String> = []
+    func payload(for resource: MediaResource, allowNetworkAccess: Bool) async throws -> TransferPayload {
+        if unavailable.contains(resource.id) { throw PhotoLibraryError.unavailable("Ya no está autorizado") }
+        #expect(!resource.isRemoteICloudResource || allowNetworkAccess)
+        return TransferPayload(resource: resource, data: Data(resource.id.utf8))
+    }
+    func delete(resources: [MediaResource]) async -> DeletionResult { let ids = Set(resources.map(\.id)); deleted.formUnion(ids); return DeletionResult(deletedIDs: ids) }
+    func makeUnavailable(_ id: String) { unavailable.insert(id) }
+}
+private actor TestCatalog: ArchiveCatalog {
+    var entries: [ArchiveEntry] = []
+    func record(_ entry: ArchiveEntry) async { entries.append(entry) }
+    func contains(hash: String) async -> Bool { entries.contains { $0.hash == hash } }
+}
+private actor TestStore: LotStore {
+    var lots: [UUID: TransferLot] = [:]
+    func save(_ lot: TransferLot) async { lots[lot.id] = lot }
+    func lot(id: UUID) async -> TransferLot? { lots[id] }
+}
+private actor TestTransport: LocalTransport {
+    var sent: [String] = []; var reject = false
+    func send(_ payload: TransferPayload, lotID: UUID, to mac: PairedMac) async throws -> ArchiveAcknowledgement {
+        sent.append(payload.resource.id)
+        if reject { return .rejected(reason: "disk full") }
+        return .verified(hash: payload.resource.hash, byteCount: payload.resource.byteCount, mediaType: payload.resource.mediaType, location: "/archive/2020/\(payload.resource.originalName)", duplicate: false)
+    }
+}
+
+private func resource(_ id: String, date: Date = .distantPast, bytes: Int64 = 100, type: MediaType = .image, favorite: Bool = false, remote: Bool = false, hash: String? = nil) -> MediaResource {
+    MediaResource(id: id, originalName: "\(id).jpg", mediaType: type, byteCount: bytes, captureDate: date, isFavorite: favorite, isRemoteICloudResource: remote, hash: hash ?? "hash-\(id)")
+}
+private func mac(reachable: Bool = true) -> PairedMac { PairedMac(id: "mac", name: "Mac de casa", publicIdentity: "identity", isReachable: reachable) }
+
+@Test("archivar un lote verifies, catalogs, and only then enables cleanup")
+func archiveLotCreatesReceipt() async throws {
+    let library = TestLibrary(), transport = TestTransport(), catalog = TestCatalog(), store = TestStore()
+    let coordinator = ArchiveCoordinator(photoLibrary: library, transport: transport, catalog: catalog, store: store)
+    let lot = TransferLot(mac: mac(), resources: [resource("a"), resource("b")])
+    let receipt = try await coordinator.archive(lot: lot, approved: true) { _, _ in true }
+    #expect(receipt?.canProposeCleanup == true)
+    #expect(receipt?.verifiedResources.count == 2)
+    #expect(await catalog.entries.count == 2)
+    #expect(await transport.sent == ["a", "b"])
+    let proposal = await coordinator.cleanupProposal(for: receipt!, excluding: ["b"])
+    #expect(proposal?.resources.map(\.id) == ["a"])
+    #expect(proposal?.byteCount == 100)
+    #expect(CleanupProposal.recentlyDeletedExplanation.contains("30 días"))
+}
+
+@Test("remote iCloud resources require explicit download approval")
+func iCloudConfirmationPreventsTransfer() async throws {
+    let transport = TestTransport()
+    let coordinator = ArchiveCoordinator(photoLibrary: TestLibrary(), transport: transport, catalog: TestCatalog(), store: TestStore())
+    let lot = TransferLot(mac: mac(), resources: [resource("cloud", bytes: 400, remote: true)])
+    await #expect(throws: ArchiveError.iCloudDownloadDeclined) { try await coordinator.archive(lot: lot, approved: true) { count, bytes in count == 0 && bytes == 0 } }
+    #expect(await transport.sent.isEmpty)
+}
+
+@Test("unavailable resources do not block verified resources and resume never duplicates receipts")
+func unavailableAndResume() async throws {
+    let library = TestLibrary(); await library.makeUnavailable("gone")
+    let transport = TestTransport(), catalog = TestCatalog(), store = TestStore()
+    let coordinator = ArchiveCoordinator(photoLibrary: library, transport: transport, catalog: catalog, store: store)
+    let lot = TransferLot(mac: mac(), resources: [resource("good"), resource("gone")])
+    let first = try await coordinator.archive(lot: lot, approved: true) { _, _ in true }
+    #expect(first?.resources.first(where: { $0.id == "gone" })?.state == .unavailable)
+    _ = try await coordinator.archive(lot: lot, approved: true) { _, _ in true }
+    #expect(await transport.sent == ["good"])
+}
+
+@Test("unreachable paired Mac preserves a pending lot")
+func offlineMacWaits() async throws {
+    let store = TestStore()
+    let coordinator = ArchiveCoordinator(photoLibrary: TestLibrary(), transport: TestTransport(), catalog: TestCatalog(), store: store)
+    let lot = TransferLot(mac: mac(reachable: false), resources: [resource("a")])
+    #expect(try await coordinator.archive(lot: lot, approved: true) { _, _ in true } == nil)
+    #expect(await store.lot(id: lot.id)?.state == .pending)
+}
+
+@Test("pairings require stable identity and can be renamed or revoked")
+func pairingIdentityContract() async throws {
+    let book = PairingBook(); let payload = PairingPayload(macID: "mac", macName: "Studio", publicIdentity: "key")
+    _ = try await book.pair(payload)
+    #expect(await book.discovered(id: "mac", identity: "other", reachable: true) == nil)
+    await book.rename(id: "mac", to: "Archivo")
+    #expect(await book.all().first?.name == "Archivo")
+    await book.revoke(id: "mac")
+    #expect(await book.all().isEmpty)
+}
+
+@Test("candidate ranking excludes favorites and newest ninety days by default")
+func candidatesExcludeProtectedResources() {
+    let now = Date(timeIntervalSinceReferenceDate: 1_000_000_000)
+    let old = now.addingTimeInterval(-91 * 86_400)
+    let recent = now.addingTimeInterval(-10 * 86_400)
+    let candidates = CandidateRanking().candidates(from: [resource("favorite", date: old, favorite: true), resource("recent", date: recent, bytes: 9_999), resource("video", date: old, bytes: 500, type: .video), resource("small", date: old, bytes: 100)], now: now)
+    #expect(candidates.map(\.id) == ["video", "small"])
+}
+
+@Test("suggested lots group only protected-default-excluded candidates")
+func suggestedLotsContract() {
+    let now = Date(timeIntervalSinceReferenceDate: 1_000_000_000)
+    let old = now.addingTimeInterval(-91 * 86_400)
+    let lots = CandidateRanking().suggestedLots(from: [
+        resource("old-image", date: old, bytes: 1),
+        resource("old-video", date: old, bytes: 2, type: .video),
+        resource("favorite", date: old, favorite: true),
+        resource("recent", date: now.addingTimeInterval(-1))
+    ], grouping: .mediaType, now: now)
+    #expect(lots.flatMap(\.resources).map(\.id).sorted() == ["old-image", "old-video"])
+}
+
+@Test("reception destination uses capture month, fallback, and collision suffixes")
+func receptionFolderContract() {
+    let root = URL(fileURLWithPath: "/Archive")
+    let date = Date(timeIntervalSinceReferenceDate: 0)
+    let result = ReceptionFolder().destination(root: root, resource: resource("a", date: date), existingNames: ["a.jpg"])
+    #expect(result.path.hasSuffix("/2001/01/a (2).jpg"))
+}
+
+@Test("Mac receptor verifies bytes and hash, persists acknowledgement, and avoids duplicate copies")
+func macReceptionVerifiesAndResumes() async throws {
+    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let bytes = Data("original bytes".utf8)
+    let digest = SHA256ResourceHasher().hash(bytes)
+    let item = MediaResource(id: "a", originalName: "a.jpg", mediaType: .image, byteCount: Int64(bytes.count), captureDate: Date(timeIntervalSinceReferenceDate: 0), hash: digest)
+    let receiver = MacReceptionStore(root: root)
+    let first = try await receiver.receive(TransferPayload(resource: item, data: bytes), lotID: UUID())
+    let second = try await receiver.receive(TransferPayload(resource: item, data: bytes), lotID: UUID())
+    guard case let .verified(_, _, _, location, duplicate) = first else { Issue.record("Expected verification"); return }
+    #expect(location.hasSuffix("/2001/01/a.jpg"))
+    #expect(duplicate == false)
+    guard case let .verified(_, _, _, secondLocation, duplicate) = second else { Issue.record("Expected duplicate acknowledgement"); return }
+    #expect(duplicate == true)
+    #expect(secondLocation == location)
+    #expect(FileManager.default.fileExists(atPath: location))
+}
+
+@Test("Mac receptor rejects bad data and inaccessible reception folders")
+func macReceptionFailureContract() async throws {
+    let bytes = Data("original bytes".utf8)
+    let digest = SHA256ResourceHasher().hash(bytes)
+    let item = MediaResource(id: "a", originalName: "a.jpg", mediaType: .image, byteCount: Int64(bytes.count), captureDate: nil, hash: digest)
+    let rootFile = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try bytes.write(to: rootFile)
+    defer { try? FileManager.default.removeItem(at: rootFile) }
+    let receiver = MacReceptionStore(root: rootFile)
+    do {
+        _ = try await receiver.receive(TransferPayload(resource: item, data: bytes), lotID: UUID())
+        Issue.record("Expected folder access failure")
+    } catch let error as ReceptionError {
+        guard case .folderUnavailable = error else { Issue.record("Expected folder access failure") ; return }
+    }
+    let validRoot = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: validRoot) }
+    let badReceiver = MacReceptionStore(root: validRoot)
+    await #expect(throws: ReceptionError.verificationFailed) { try await badReceiver.receive(TransferPayload(resource: item, data: Data("wrong".utf8)), lotID: UUID()) }
+}
