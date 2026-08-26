@@ -140,11 +140,16 @@ public struct ArchiveEntry: Codable, Equatable, Sendable {
     public init(lotID: UUID, resourceID: String, hash: String, archivedAt: Date = .now, macLocation: String) { self.lotID = lotID; self.resourceID = resourceID; self.hash = hash; self.archivedAt = archivedAt; self.macLocation = macLocation }
 }
 
+/// A receipt is eligible for cleanup only when it was issued after the complete archive flow.
+/// `isVerifiedArchive` prevents a partial or manually constructed receipt from enabling cleanup.
 public struct ArchiveReceipt: Identifiable, Equatable, Sendable {
-    public let lotID: UUID; public let resources: [LotResource]
+    public let lotID: UUID; public let resources: [LotResource]; public let isVerifiedArchive: Bool
     public var id: UUID { lotID }
     public var verifiedResources: [LotResource] { resources.filter { $0.state == .sent || $0.state == .omitted } }
-    public var canProposeCleanup: Bool { !verifiedResources.isEmpty }
+    public var canProposeCleanup: Bool { isVerifiedArchive && !verifiedResources.isEmpty }
+    public init(lotID: UUID, resources: [LotResource], isVerifiedArchive: Bool) {
+        self.lotID = lotID; self.resources = resources; self.isVerifiedArchive = isVerifiedArchive
+    }
 }
 
 public struct DeletionResult: Equatable, Sendable {
@@ -193,7 +198,7 @@ public actor ArchiveCoordinator {
         }
         current.state = current.resources.contains(where: { $0.state == .pending || $0.state == .failed }) ? .pending : .verified
         await store.save(current)
-        return current.state == .verified ? ArchiveReceipt(lotID: current.id, resources: current.resources) : nil
+        return current.state == .verified ? ArchiveReceipt(lotID: current.id, resources: current.resources, isVerifiedArchive: true) : nil
     }
 
     public func cleanupProposal(for receipt: ArchiveReceipt, excluding excludedIDs: Set<String>) -> CleanupProposal? {

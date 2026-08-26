@@ -4,9 +4,12 @@ import Foundation
 /// is written at a time; acknowledgement records make retries idempotent across app launches.
 public actor MacReceptionStore {
     private struct ReceiptRecord: Codable, Sendable {
+        let lotID: UUID
+        let resourceID: String
         let hash: String
         let byteCount: Int64
         let mediaType: MediaType
+        let archivedAt: Date
         let location: String
     }
 
@@ -46,9 +49,24 @@ public actor MacReceptionStore {
         }
 
         var updated = records
-        updated[resource.hash] = ReceiptRecord(hash: resource.hash, byteCount: resource.byteCount, mediaType: resource.mediaType, location: destination.path)
+        updated[resource.hash] = ReceiptRecord(
+            lotID: lotID,
+            resourceID: resource.id,
+            hash: resource.hash,
+            byteCount: resource.byteCount,
+            mediaType: resource.mediaType,
+            archivedAt: receivedAt,
+            location: destination.path
+        )
         persistIndex(updated)
         return .verified(hash: resource.hash, byteCount: resource.byteCount, mediaType: resource.mediaType, location: destination.path, duplicate: false)
+    }
+
+    /// The Mac's Catálogo de archivo, including the original lote and reception date.
+    public func catalogEntries() -> [ArchiveEntry] {
+        loadIndex().values.map {
+            ArchiveEntry(lotID: $0.lotID, resourceID: $0.resourceID, hash: $0.hash, archivedAt: $0.archivedAt, macLocation: $0.location)
+        }.sorted { $0.archivedAt < $1.archivedAt }
     }
 
     private func loadIndex() -> [String: ReceiptRecord] {

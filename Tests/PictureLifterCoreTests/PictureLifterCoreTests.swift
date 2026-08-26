@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import PictureLifterCore
+@testable import PictureLifterUI
 
 private actor TestLibrary: PhotoLibrary {
     var unavailable: Set<String> = []; var deleted: Set<String> = []
@@ -16,6 +17,14 @@ private actor TestCatalog: ArchiveCatalog {
     var entries: [ArchiveEntry] = []
     func record(_ entry: ArchiveEntry) async { entries.append(entry) }
     func contains(hash: String) async -> Bool { entries.contains { $0.hash == hash } }
+}
+private actor PartialDeleteLibrary: PhotoLibrary {
+    func payload(for resource: MediaResource, allowNetworkAccess: Bool) async throws -> TransferPayload {
+        TransferPayload(resource: resource, data: Data(resource.id.utf8))
+    }
+    func delete(resources: [MediaResource]) async -> DeletionResult {
+        DeletionResult(deletedIDs: Set(resources.prefix(1).map(\.id)), failed: [resources.last!.id: "Sin autorización"])
+    }
 }
 private actor TestStore: LotStore {
     var lots: [UUID: TransferLot] = [:]
@@ -131,7 +140,8 @@ func macReceptionVerifiesAndResumes() async throws {
     let digest = SHA256ResourceHasher().hash(bytes)
     let item = MediaResource(id: "a", originalName: "a.jpg", mediaType: .image, byteCount: Int64(bytes.count), captureDate: Date(timeIntervalSinceReferenceDate: 0), hash: digest)
     let receiver = MacReceptionStore(root: root)
-    let first = try await receiver.receive(TransferPayload(resource: item, data: bytes), lotID: UUID())
+    let lotID = UUID()
+    let first = try await receiver.receive(TransferPayload(resource: item, data: bytes), lotID: lotID)
     let second = try await receiver.receive(TransferPayload(resource: item, data: bytes), lotID: UUID())
     guard case let .verified(_, _, _, location, duplicate) = first else { Issue.record("Expected verification"); return }
     #expect(location.hasSuffix("/2001/01/a.jpg"))
@@ -140,6 +150,51 @@ func macReceptionVerifiesAndResumes() async throws {
     #expect(duplicate == true)
     #expect(secondLocation == location)
     #expect(FileManager.default.fileExists(atPath: location))
+    let catalog = await receiver.catalogEntries()
+    #expect(catalog.count == 1)
+    #expect(catalog[0].lotID == lotID)
+    #expect(catalog[0].resourceID == "a")
+    #expect(catalog[0].hash == digest)
+    #expect(catalog[0].macLocation == location)
+}
+
+@Test("only a verified archive receipt enables cleanup")
+func cleanupRequiresVerifiedArchive() async {
+    let item = resource("a")
+    let receipt = ArchiveReceipt(lotID: UUID(), resources: [LotResource(resource: item, state: .sent)], isVerifiedArchive: false)
+    let coordinator = ArchiveCoordinator(photoLibrary: TestLibrary(), transport: TestTransport(), catalog: TestCatalog(), store: TestStore())
+    #expect(receipt.canProposeCleanup == false)
+    #expect(await coordinator.cleanupProposal(for: receipt, excluding: []) == nil)
+}
+
+@MainActor @Test("sender presentation keeps selection reviewable and gates first cleanup warning")
+func senderPresentationContract() async {
+    let now = Date(timeIntervalSinceReferenceDate: 1_000_000_000)
+    let old = now.addingTimeInterval(-91 * 86_400)
+    let image = resource("image", date: old)
+    let video = resource("video", date: old, type: .video)
+    let model = SenderViewModel(resources: [image, video])
+    model.toggle(image)
+    #expect(model.selection.map(\.id) == ["image"])
+    let lots = model.suggestedLots(grouping: .mediaType, now: now)
+    model.select(lots.flatMap(\.resources))
+    #expect(Set(model.selection.map(\.id)) == ["image", "video"])
+
+    let receipt = ArchiveReceipt(lotID: UUID(), resources: [LotResource(resource: image, state: .sent), LotResource(resource: video, state: .sent)], isVerifiedArchive: true)
+    model.receipt = receipt
+    model.toggleCleanupExclusion("video")
+    let coordinator = ArchiveCoordinator(photoLibrary: PartialDeleteLibrary(), transport: TestTransport(), catalog: TestCatalog(), store: TestStore())
+    let excludedProposal = await model.cleanupProposal(with: coordinator)!
+    #expect(excludedProposal.resources.map(\.id) == ["image"])
+    model.toggleCleanupExclusion("video")
+    let proposal = await model.cleanupProposal(with: coordinator)!
+    await model.delete(proposal, with: coordinator)
+    #expect(model.requiresSingleMacWarning)
+    #expect(model.deletionResult == nil)
+    model.hasAcceptedSingleMacWarning = true
+    await model.delete(proposal, with: coordinator)
+    #expect(model.deletionResult?.deletedIDs == ["image"])
+    #expect(model.deletionResult?.failed == ["video": "Sin autorización"])
 }
 
 @Test("Mac receptor rejects bad data and inaccessible reception folders")

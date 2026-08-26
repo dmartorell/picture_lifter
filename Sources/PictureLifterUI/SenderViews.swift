@@ -15,6 +15,8 @@ import AppKit
     public var selectedResource: MediaResource?
     public private(set) var cleanupExclusions: Set<String> = []
     public private(set) var deletionResult: DeletionResult?
+    public private(set) var requiresSingleMacWarning = false
+    /// This acknowledgement is intentionally in-memory: it is required again after reinstalling.
     public var hasAcceptedSingleMacWarning = false
     public init(resources: [MediaResource] = []) { self.resources = resources.sorted { ($0.captureDate ?? .distantPast) > ($1.captureDate ?? .distantPast) } }
     public func replaceFototeca(with resources: [MediaResource]) { self.resources = resources.sorted { ($0.captureDate ?? .distantPast) > ($1.captureDate ?? .distantPast) } }
@@ -31,7 +33,14 @@ import AppKit
         guard let receipt else { return nil }
         return await coordinator.cleanupProposal(for: receipt, excluding: cleanupExclusions)
     }
+    /// Deletion is always a separate user action. The first attempt stops at the single-Mac warning;
+    /// the app composition root presents the native deletion confirmation only after acceptance.
     public func delete(_ proposal: CleanupProposal, with coordinator: ArchiveCoordinator) async {
+        guard hasAcceptedSingleMacWarning else {
+            requiresSingleMacWarning = true
+            return
+        }
+        requiresSingleMacWarning = false
         deletionResult = await coordinator.delete(proposal)
     }
     public func archive(_ lot: TransferLot, with coordinator: ArchiveCoordinator, iCloudApproval: @escaping @Sendable (Int, Int64) async -> Bool) async throws {

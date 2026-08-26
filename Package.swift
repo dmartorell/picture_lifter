@@ -11,6 +11,6 @@ let package = Package(
     targets: [
         .target(name: "PictureLifterCore"),
         .target(name: "PictureLifterUI", dependencies: ["PictureLifterCore"]),
-        .testTarget(name: "PictureLifterCoreTests", dependencies: ["PictureLifterCore"])
+        .testTarget(name: "PictureLifterCoreTests", dependencies: ["PictureLifterCore", "PictureLifterUI"])
     ]
 )
