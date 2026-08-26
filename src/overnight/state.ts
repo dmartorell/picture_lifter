@@ -1,4 +1,4 @@
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { RunnerState } from "./types.js";
 
@@ -10,6 +10,7 @@ export class FileStateStore {
     catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return { issues: {} }; throw error; }
   }
   async save(state: RunnerState): Promise<void> {
+    await mkdir(join(this.file, ".."), { recursive: true });
     const temporary = `${this.file}.tmp`;
     await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, "utf8");
     await rename(temporary, this.file);
