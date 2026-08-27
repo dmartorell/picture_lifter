@@ -1,28 +1,5 @@
 import Foundation
 
-/// A media item selected from the system photo library for a transfer batch.
-public struct MediaResource: Sendable, Equatable {
-    public let id: String
-    public let originalFilename: String
-    public let mediaType: String
-    public let byteCount: Int
-    public let contentHash: String
-
-    public init(
-        id: String,
-        originalFilename: String,
-        mediaType: String,
-        byteCount: Int,
-        contentHash: String
-    ) {
-        self.id = id
-        self.originalFilename = originalFilename
-        self.mediaType = mediaType
-        self.byteCount = byteCount
-        self.contentHash = contentHash
-    }
-}
-
 /// The paired Mac that receives a transfer batch.
 public struct MacReceiver: Sendable, Equatable {
     public let id: String

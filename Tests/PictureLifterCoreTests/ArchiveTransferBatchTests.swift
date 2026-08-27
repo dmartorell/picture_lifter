@@ -6,10 +6,11 @@ final class ArchiveTransferBatchTests: XCTestCase {
     func testArchiveFetchesTransfersStoresVerifiesCatalogsAndCompletesBatch() async throws {
         let resource = MediaResource(
             id: "photo-1",
-            originalFilename: "IMG_0001.HEIC",
-            mediaType: "image/heic",
+            originalName: "IMG_0001.HEIC",
+            mediaType: .image,
             byteCount: 3,
-            contentHash: "simulated-hash"
+            captureDate: nil,
+            hash: "simulated-hash"
         )
         let receiver = MacReceiver(id: "mac-1", name: "Mac del salón")
         let batch = TransferBatch(id: "batch-1", receiver: receiver, resources: [resource])
@@ -72,7 +73,7 @@ private struct SimulatedStorage: ArchiveStorageAdapter {
         await ledger.record("store")
         return StoredArchive(
             receivedPayload: payload,
-            location: "/archive/\(payload.payload.resource.originalFilename)"
+            location: "/archive/\(payload.payload.resource.originalName)"
         )
     }
 }
@@ -83,7 +84,7 @@ private struct SimulatedVerifier: ArchiveVerifier {
     func verify(_ archive: StoredArchive, against payload: ArchivedPayload) async throws -> VerifiedResource {
         await ledger.record("verify")
         XCTAssertEqual(archive.receivedPayload.payload.resource, payload.resource)
-        XCTAssertEqual(archive.receivedPayload.payload.data.count, payload.resource.byteCount)
+        XCTAssertEqual(Int64(archive.receivedPayload.payload.data.count), payload.resource.byteCount)
         return VerifiedResource(resource: payload.resource, archiveLocation: archive.location)
     }
 }
