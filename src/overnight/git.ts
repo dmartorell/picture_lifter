@@ -10,7 +10,7 @@ export class GitClient implements GitPort {
     private readonly repositoryPath: string,
     private readonly run: GitCommand = runGit,
     private readonly checkCommands: string[] = ["npm test", "npm run typecheck"],
-    private readonly runCheck?: GitCommand,
+    private readonly runCheck: GitCommand = runCommand,
   ) {}
 
   async createWorktree(issueNumber: number): Promise<Worktree> {
@@ -24,7 +24,7 @@ export class GitClient implements GitPort {
     return Promise.all(this.checkCommands.map(async (command) => {
       const [program, ...args] = command.split(" ");
       if (program === undefined) throw new Error("empty check command");
-      return (this.runCheck ?? this.run)([program, ...args], worktree.path);
+      return this.runCheck([program, ...args], worktree.path);
     }));
   }
 

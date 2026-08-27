@@ -3,12 +3,13 @@ import { GitClient } from "../../src/overnight/git.js";
 
 it("creates, checks, pushes, merges, and removes an issue worktree", async () => {
   const calls: Array<{ args: string[]; cwd?: string }> = [];
-  const git = new GitClient("/repo", async (args, cwd) => {
+  const run = async (args: string[], cwd?: string) => {
     calls.push({ args, ...(cwd === undefined ? {} : { cwd }) });
     if (args[0] === "status") return { exitCode: 0, stdout: "", stderr: "" };
     if (args[0] === "merge") return { exitCode: 0, stdout: "merge commit\n", stderr: "" };
     return { exitCode: 0, stdout: "", stderr: "" };
-  }, ["npm test", "npm run typecheck"]);
+  };
+  const git = new GitClient("/repo", run, ["npm test", "npm run typecheck"], run);
   const worktree = await git.createWorktree(7);
   await git.runChecks(worktree);
   await git.push(worktree.branch);
