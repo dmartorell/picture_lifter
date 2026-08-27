@@ -1,6 +1,6 @@
 #if os(iOS)
 import Foundation
-import PhotoKit
+import Photos
 
 /// iPhone-only PhotoKit boundary. The composition root supplies resources whose content hash was
 /// calculated while preparing the lot; this adapter never expands the granted Fototeca itself.
