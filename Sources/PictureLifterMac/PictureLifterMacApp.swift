@@ -104,6 +104,9 @@ private struct MacReceiverHomeView: View {
                     Button("Cambiar Carpeta de recepción") {
                         isFolderImporterPresented = true
                     }
+                    SettingsLink {
+                        Label("Configuración", systemImage: "gear")
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Mac receptor configurado")
@@ -116,6 +119,9 @@ private struct MacReceiverHomeView: View {
                 } actions: {
                     Button("Elegir Carpeta de recepción") {
                         isFolderImporterPresented = true
+                    }
+                    SettingsLink {
+                        Label("Configuración", systemImage: "gear")
                     }
                 }
             }
