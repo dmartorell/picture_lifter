@@ -10,6 +10,7 @@ export class GitClient implements GitPort {
     private readonly repositoryPath: string,
     private readonly run: GitCommand = runGit,
     private readonly checkCommands: string[] = ["npm test", "npm run typecheck"],
+    private readonly runCheck?: GitCommand,
   ) {}
 
   async createWorktree(issueNumber: number): Promise<Worktree> {
@@ -23,7 +24,7 @@ export class GitClient implements GitPort {
     return Promise.all(this.checkCommands.map(async (command) => {
       const [program, ...args] = command.split(" ");
       if (program === undefined) throw new Error("empty check command");
-      return this.run([program, ...args], worktree.path);
+      return (this.runCheck ?? this.run)([program, ...args], worktree.path);
     }));
   }
 
@@ -52,8 +53,14 @@ export class GitClient implements GitPort {
 }
 
 async function runGit(args: string[], cwd?: string): Promise<CommandResult> {
+  return runCommand(["git", ...args], cwd);
+}
+
+async function runCommand(args: string[], cwd?: string): Promise<CommandResult> {
+  const [program, ...programArgs] = args;
+  if (program === undefined) return { exitCode: 1, stdout: "", stderr: "empty command" };
   try {
-    const { stdout, stderr } = await execFileAsync("git", args, { cwd, encoding: "utf8" });
+    const { stdout, stderr } = await execFileAsync(program, programArgs, { cwd, encoding: "utf8" });
     return { exitCode: 0, stdout, stderr };
   } catch (error) {
     const failed = error as { code?: number; stdout?: string; stderr?: string };
