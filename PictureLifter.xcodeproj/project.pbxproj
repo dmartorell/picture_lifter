@@ -1,0 +1,436 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		6864ADCC76713EB0D0787280 /* PictureLifterCore in Frameworks */ = {isa = PBXBuildFile; productRef = B26C2F3A350903403480D921 /* PictureLifterCore */; };
+		CC7A34A5E9E31D2AA59BB2ED /* PictureLifterMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C8EAE324167BBF74819E4A1 /* PictureLifterMacApp.swift */; };
+		FC889AB74417DBC355040A9C /* PictureLifterCore in Frameworks */ = {isa = PBXBuildFile; productRef = A76D95AEF995A406EC256372 /* PictureLifterCore */; };
+		FE8B52C2ABF2EED1B9099FB3 /* PictureLifterIPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B046A29CFF44CA47C49166D /* PictureLifterIPhoneApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0D8A7B621C38968C509B3A99 /* issue-4 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "issue-4"; path = .; sourceTree = SOURCE_ROOT; };
+		0DDD24F05FDE9612A7B1E7E4 /* PictureLifterIPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PictureLifterIPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1C8EAE324167BBF74819E4A1 /* PictureLifterMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureLifterMacApp.swift; sourceTree = "<group>"; };
+		705A1308A65A4E6B2BEB2307 /* PictureLifterMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PictureLifterMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9B046A29CFF44CA47C49166D /* PictureLifterIPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureLifterIPhoneApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1310C6A077BC2F678A9D8F55 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6864ADCC76713EB0D0787280 /* PictureLifterCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2FEB51E39262230126EEFABA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC889AB74417DBC355040A9C /* PictureLifterCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		260C9EB8EE127E82F1818B50 /* PictureLifterIPhone */ = {
+			isa = PBXGroup;
+			children = (
+				9B046A29CFF44CA47C49166D /* PictureLifterIPhoneApp.swift */,
+			);
+			name = PictureLifterIPhone;
+			path = Sources/PictureLifterIPhone;
+			sourceTree = "<group>";
+		};
+		8C5BAF66EFBAB1D5B5D59476 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0DDD24F05FDE9612A7B1E7E4 /* PictureLifterIPhone.app */,
+				705A1308A65A4E6B2BEB2307 /* PictureLifterMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8D25FC2BCF6BE3842E158144 /* PictureLifterMac */ = {
+			isa = PBXGroup;
+			children = (
+				1C8EAE324167BBF74819E4A1 /* PictureLifterMacApp.swift */,
+			);
+			name = PictureLifterMac;
+			path = Sources/PictureLifterMac;
+			sourceTree = "<group>";
+		};
+		A13EC0DF3C56B71566DB6ACC = {
+			isa = PBXGroup;
+			children = (
+				A9A08A63EAFD0BB665AC93BA /* Packages */,
+				260C9EB8EE127E82F1818B50 /* PictureLifterIPhone */,
+				8D25FC2BCF6BE3842E158144 /* PictureLifterMac */,
+				8C5BAF66EFBAB1D5B5D59476 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A9A08A63EAFD0BB665AC93BA /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				0D8A7B621C38968C509B3A99 /* issue-4 */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		683A6F7D21AC93F3D952ACEF /* PictureLifterIPhone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E31D8A2FB88CDAC6250DEFB8 /* Build configuration list for PBXNativeTarget "PictureLifterIPhone" */;
+			buildPhases = (
+				D05909B75D9AFA11EA26AB40 /* Sources */,
+				2FEB51E39262230126EEFABA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PictureLifterIPhone;
+			packageProductDependencies = (
+				A76D95AEF995A406EC256372 /* PictureLifterCore */,
+			);
+			productName = PictureLifterIPhone;
+			productReference = 0DDD24F05FDE9612A7B1E7E4 /* PictureLifterIPhone.app */;
+			productType = "com.apple.product-type.application";
+		};
+		86CAC3454143DAFAE99D95D1 /* PictureLifterMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 17B29C03D870F2A75732FA51 /* Build configuration list for PBXNativeTarget "PictureLifterMac" */;
+			buildPhases = (
+				3DC24A75A613F7B898A06E3C /* Sources */,
+				1310C6A077BC2F678A9D8F55 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PictureLifterMac;
+			packageProductDependencies = (
+				B26C2F3A350903403480D921 /* PictureLifterCore */,
+			);
+			productName = PictureLifterMac;
+			productReference = 705A1308A65A4E6B2BEB2307 /* PictureLifterMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		813F6DABEA4A1EE9A83AE51A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					683A6F7D21AC93F3D952ACEF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					86CAC3454143DAFAE99D95D1 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 49C9729A037B8AC28AF6E109 /* Build configuration list for PBXProject "PictureLifter" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A13EC0DF3C56B71566DB6ACC;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6E6ABF1097992D3B78DF5D63 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				683A6F7D21AC93F3D952ACEF /* PictureLifterIPhone */,
+				86CAC3454143DAFAE99D95D1 /* PictureLifterMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3DC24A75A613F7B898A06E3C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC7A34A5E9E31D2AA59BB2ED /* PictureLifterMacApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D05909B75D9AFA11EA26AB40 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE8B52C2ABF2EED1B9099FB3 /* PictureLifterIPhoneApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0EFF743F78769F100E7B0CE4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Supporting/macOS/PictureLifterMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = Supporting/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmartorell.picturelifter.mac;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		3BF138E4BE8842B24BE48B48 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Supporting/macOS/PictureLifterMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = Supporting/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmartorell.picturelifter.mac;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		3E08EEDBF06B2E5908652518 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Supporting/iOS/PictureLifterIPhone.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = Supporting/iOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmartorell.picturelifter.iphone;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		776F7D4FBE04631FC57D31FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8D60CC10EBFF0E01EFFA0932 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E20064DA9BF5B786A4AFEA7E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Supporting/iOS/PictureLifterIPhone.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = Supporting/iOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dmartorell.picturelifter.iphone;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		17B29C03D870F2A75732FA51 /* Build configuration list for PBXNativeTarget "PictureLifterMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3BF138E4BE8842B24BE48B48 /* Debug */,
+				0EFF743F78769F100E7B0CE4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		49C9729A037B8AC28AF6E109 /* Build configuration list for PBXProject "PictureLifter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				776F7D4FBE04631FC57D31FE /* Debug */,
+				8D60CC10EBFF0E01EFFA0932 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E31D8A2FB88CDAC6250DEFB8 /* Build configuration list for PBXNativeTarget "PictureLifterIPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20064DA9BF5B786A4AFEA7E /* Debug */,
+				3E08EEDBF06B2E5908652518 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		6E6ABF1097992D3B78DF5D63 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A76D95AEF995A406EC256372 /* PictureLifterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PictureLifterCore;
+		};
+		B26C2F3A350903403480D921 /* PictureLifterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PictureLifterCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 813F6DABEA4A1EE9A83AE51A /* Project object */;
+}

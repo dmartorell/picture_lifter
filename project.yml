@@ -1,0 +1,52 @@
+name: PictureLifter
+options:
+  bundleIdPrefix: com.dmartorell.picturelifter
+packages:
+  PictureLifterPackage:
+    path: .
+targets:
+  PictureLifterIPhone:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Sources/PictureLifterIPhone]
+    dependencies:
+      - package: PictureLifterPackage
+        product: PictureLifterCore
+    info:
+      path: Supporting/iOS/Info.plist
+    entitlements:
+      path: Supporting/iOS/PictureLifterIPhone.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmartorell.picturelifter.iphone
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+  PictureLifterMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources: [Sources/PictureLifterMac]
+    dependencies:
+      - package: PictureLifterPackage
+        product: PictureLifterCore
+    info:
+      path: Supporting/macOS/Info.plist
+    entitlements:
+      path: Supporting/macOS/PictureLifterMac.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmartorell.picturelifter.mac
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+schemes:
+  PictureLifterIPhone:
+    build:
+      targets: { PictureLifterIPhone: all }
+    run:
+      config: Debug
+  PictureLifterMac:
+    build:
+      targets: { PictureLifterMac: all }
+    run:
+      config: Debug
