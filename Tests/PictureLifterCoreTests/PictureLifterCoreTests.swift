@@ -158,6 +158,44 @@ func macReceptionVerifiesAndResumes() async throws {
     #expect(catalog[0].macLocation == location)
 }
 
+@Test("Mac receptor organizes collisions and undated resources while retaining catalog data")
+func macReceptionOrganizesAndCatalogsResources() async throws {
+    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let receiver = MacReceptionStore(root: root)
+    let captureDate = Date(timeIntervalSinceReferenceDate: 43_200)
+    let receivedAt = Date(timeIntervalSinceReferenceDate: 34_646_400)
+    let firstData = Data("one".utf8)
+    let secondData = Data("two".utf8)
+    let undatedData = Data("three".utf8)
+    let resources = [
+        MediaResource(id: "one", originalName: "IMG_0001.HEIC", mediaType: .image, byteCount: Int64(firstData.count), captureDate: captureDate, hash: SHA256ResourceHasher().hash(firstData)),
+        MediaResource(id: "two", originalName: "IMG_0001.HEIC", mediaType: .image, byteCount: Int64(secondData.count), captureDate: captureDate, hash: SHA256ResourceHasher().hash(secondData)),
+        MediaResource(id: "three", originalName: "IMG_0002.HEIC", mediaType: .image, byteCount: Int64(undatedData.count), captureDate: nil, hash: SHA256ResourceHasher().hash(undatedData))
+    ]
+    let lotID = UUID()
+
+    let acknowledgements = try [
+        await receiver.receive(TransferPayload(resource: resources[0], data: firstData), lotID: lotID, receivedAt: receivedAt),
+        await receiver.receive(TransferPayload(resource: resources[1], data: secondData), lotID: lotID, receivedAt: receivedAt),
+        await receiver.receive(TransferPayload(resource: resources[2], data: undatedData), lotID: lotID, receivedAt: receivedAt)
+    ]
+    let locations = acknowledgements.compactMap { acknowledgement -> String? in
+        guard case let .verified(_, _, _, location, _) = acknowledgement else { return nil }
+        return location
+    }
+
+    #expect(locations[0].hasSuffix("/2001/01/IMG_0001.HEIC"))
+    #expect(locations[1].hasSuffix("/2001/01/IMG_0001 (2).HEIC"))
+    #expect(locations[2].hasSuffix("/2002/02/IMG_0002.HEIC"))
+    let catalog = await receiver.catalogEntries().sorted { $0.resourceID < $1.resourceID }
+    #expect(catalog.map(\.lotID) == [lotID, lotID, lotID])
+    #expect(catalog.map(\.resourceID) == ["one", "three", "two"])
+    #expect(catalog.map(\.hash) == [resources[0].hash, resources[2].hash, resources[1].hash])
+    #expect(catalog.map(\.archivedAt) == [receivedAt, receivedAt, receivedAt])
+    #expect(catalog.map(\.macLocation) == [locations[0], locations[2], locations[1]])
+}
+
 @Test("only a verified archive receipt enables cleanup")
 func cleanupRequiresVerifiedArchive() async {
     let item = resource("a")
