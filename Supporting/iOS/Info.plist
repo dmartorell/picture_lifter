@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Picture Lifter</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Picture Lifter necesita acceso a tu fototeca para preparar recursos multimedia para archivar.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Picture Lifter necesita guardar el estado de los recursos multimedia archivados.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Picture Lifter busca Macs receptores emparejados en tu Wi-Fi doméstica.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_picturelifter._tcp</string>
+    </array>
+</dict>
+</plist>
