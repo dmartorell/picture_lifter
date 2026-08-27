@@ -29,8 +29,8 @@ export class PiClient implements PiPort {
           void session.abort?.();
         }
       }
-      const text = JSON.stringify(value.message?.content ?? "").toLowerCase();
-      physicalValidationRequired ||= text.includes("physical validation") || text.includes("real device");
+      const text = JSON.stringify(value.message?.content ?? "");
+      physicalValidationRequired ||= /PHYSICAL_VALIDATION_REQUIRED:\s*true/i.test(text);
     });
     let agentError: string | undefined;
     try {
@@ -50,5 +50,5 @@ export class PiClient implements PiPort {
 }
 
 export function buildPrompt(input: PiAttemptInput): string {
-  return `Implement GitHub issue #${input.issue.number}: ${input.issue.title}\n\nIssue body and acceptance criteria:\n${input.issue.body}\n\nWork autonomously in the assigned worktree. Run the repository tests and typecheck, fix failures, and commit the implementation. Report whether physical validation on a real device is required. Physical validation means simulator checks are insufficient.`;
+  return `Implement GitHub issue #${input.issue.number}: ${input.issue.title}\n\nIssue body and acceptance criteria:\n${input.issue.body}\n\nWork autonomously in the assigned worktree. Run the repository tests and typecheck, fix failures, and commit the implementation. Your final response must contain exactly one line in this form: PHYSICAL_VALIDATION_REQUIRED: true or PHYSICAL_VALIDATION_REQUIRED: false. physical validation means simulator checks are insufficient.`;
 }

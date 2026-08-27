@@ -9,7 +9,7 @@ export class GitClient implements GitPort {
   constructor(
     private readonly repositoryPath: string,
     private readonly run: GitCommand = runGit,
-    private readonly checkCommands: string[] = ["npm test", "npm run typecheck"],
+    private readonly checkCommands: string[] = ["npm test", "npm run typecheck", "swift test"],
     private readonly runCheck: GitCommand = runCommand,
   ) {}
 
