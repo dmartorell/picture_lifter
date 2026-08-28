@@ -14,11 +14,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0D8A7B621C38968C509B3A99 /* issue-4 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "issue-4"; path = .; sourceTree = SOURCE_ROOT; };
 		0DDD24F05FDE9612A7B1E7E4 /* PictureLifterIPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PictureLifterIPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C8EAE324167BBF74819E4A1 /* PictureLifterMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureLifterMacApp.swift; sourceTree = "<group>"; };
 		705A1308A65A4E6B2BEB2307 /* PictureLifterMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PictureLifterMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B046A29CFF44CA47C49166D /* PictureLifterIPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureLifterIPhoneApp.swift; sourceTree = "<group>"; };
+		A6EB36904685465BC82D119C /* picture_lifter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = picture_lifter; path = .; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,7 +81,7 @@
 		A9A08A63EAFD0BB665AC93BA /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				0D8A7B621C38968C509B3A99 /* issue-4 */,
+				A6EB36904685465BC82D119C /* picture_lifter */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -137,11 +137,11 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					683A6F7D21AC93F3D952ACEF = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 89ZFGW6H88;
 						ProvisioningStyle = Automatic;
 					};
 					86CAC3454143DAFAE99D95D1 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 89ZFGW6H88;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -196,7 +196,11 @@
 				CODE_SIGN_ENTITLEMENTS = Supporting/macOS/PictureLifterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 89ZFGW6H88;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				INFOPLIST_FILE = Supporting/macOS/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -215,7 +219,11 @@
 				CODE_SIGN_ENTITLEMENTS = Supporting/macOS/PictureLifterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 89ZFGW6H88;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				INFOPLIST_FILE = Supporting/macOS/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -234,7 +242,7 @@
 				CODE_SIGN_ENTITLEMENTS = Supporting/iOS/PictureLifterIPhone.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 89ZFGW6H88;
 				INFOPLIST_FILE = Supporting/iOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -369,7 +377,7 @@
 				CODE_SIGN_ENTITLEMENTS = Supporting/iOS/PictureLifterIPhone.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 89ZFGW6H88;
 				INFOPLIST_FILE = Supporting/iOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

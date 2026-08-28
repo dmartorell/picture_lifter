@@ -15,13 +15,33 @@ targets:
         product: PictureLifterCore
     info:
       path: Supporting/iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Picture Lifter
+        NSCameraUsageDescription: Picture Lifter necesita usar la cámara para escanear el código QR de un Mac receptor.
+        NSPhotoLibraryUsageDescription: Picture Lifter necesita acceso a tu fototeca para preparar recursos multimedia para archivar.
+        NSPhotoLibraryAddUsageDescription: Picture Lifter necesita guardar el estado de los recursos multimedia archivados.
+        NSLocalNetworkUsageDescription: Picture Lifter busca Macs receptores emparejados en tu Wi-Fi doméstica.
+        NSBonjourServices:
+          - _picturelifter._tcp
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     entitlements:
       path: Supporting/iOS/PictureLifterIPhone.entitlements
+      properties:
+        com.apple.developer.networking.multicast: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dmartorell.picturelifter.iphone
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: 89ZFGW6H88
   PictureLifterMac:
     type: application
     platform: macOS
@@ -32,13 +52,24 @@ targets:
         product: PictureLifterCore
     info:
       path: Supporting/macOS/Info.plist
+      properties:
+        CFBundleDisplayName: Picture Lifter
     entitlements:
       path: Supporting/macOS/PictureLifterMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dmartorell.picturelifter.mac
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: 89ZFGW6H88
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        ENABLE_INCOMING_NETWORK_CONNECTIONS: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
 schemes:
   PictureLifterIPhone:
     build:

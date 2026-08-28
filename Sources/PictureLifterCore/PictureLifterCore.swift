@@ -23,48 +23,6 @@ public struct MediaResource: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-public struct PairedMac: Identifiable, Codable, Equatable, Sendable {
-    public let id: String
-    public var name: String
-    public let publicIdentity: String
-    public var isReachable: Bool
-    public init(id: String, name: String, publicIdentity: String, isReachable: Bool = false) {
-        self.id = id; self.name = name; self.publicIdentity = publicIdentity; self.isReachable = isReachable
-    }
-}
-
-public struct PairingPayload: Codable, Equatable, Sendable {
-    public let macID: String
-    public let macName: String
-    public let publicIdentity: String
-    public init(macID: String, macName: String, publicIdentity: String) { self.macID = macID; self.macName = macName; self.publicIdentity = publicIdentity }
-}
-
-public enum PairingError: Error, Equatable { case identityMismatch, duplicateIdentity }
-
-/// Persist this store in the app container. A discovered Mac must match this identity before it is selectable.
-public actor PairingBook {
-    private var pairings: [String: PairedMac] = [:]
-    public init() {}
-    public func pair(_ payload: PairingPayload) throws -> PairedMac {
-        if let old = pairings[payload.macID] {
-            guard old.publicIdentity == payload.publicIdentity else { throw PairingError.identityMismatch }
-            return old
-        }
-        guard !pairings.values.contains(where: { $0.publicIdentity == payload.publicIdentity }) else { throw PairingError.duplicateIdentity }
-        let mac = PairedMac(id: payload.macID, name: payload.macName, publicIdentity: payload.publicIdentity)
-        pairings[mac.id] = mac
-        return mac
-    }
-    public func rename(id: String, to name: String) { pairings[id]?.name = name }
-    public func revoke(id: String) { pairings.removeValue(forKey: id) }
-    public func discovered(id: String, identity: String, reachable: Bool) -> PairedMac? {
-        guard var mac = pairings[id], mac.publicIdentity == identity else { return nil }
-        mac.isReachable = reachable; pairings[id] = mac; return mac
-    }
-    public func all() -> [PairedMac] { pairings.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } }
-}
-
 public enum ResourceState: String, Codable, Sendable { case pending, sent, omitted, failed, unavailable }
 public enum LotState: String, Codable, Sendable { case awaitingApproval, pending, transferring, verified, failed }
 

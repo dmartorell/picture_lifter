@@ -2,17 +2,50 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleDisplayName</key>
-    <string>Picture Lifter</string>
-    <key>NSPhotoLibraryUsageDescription</key>
-    <string>Picture Lifter necesita acceso a tu fototeca para preparar recursos multimedia para archivar.</string>
-    <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Picture Lifter necesita guardar el estado de los recursos multimedia archivados.</string>
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>Picture Lifter busca Macs receptores emparejados en tu Wi-Fi doméstica.</string>
-    <key>NSBonjourServices</key>
-    <array>
-        <string>_picturelifter._tcp</string>
-    </array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Picture Lifter</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_picturelifter._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Picture Lifter necesita usar la cámara para escanear el código QR de un Mac receptor.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Picture Lifter busca Macs receptores emparejados en tu Wi-Fi doméstica.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Picture Lifter necesita guardar el estado de los recursos multimedia archivados.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Picture Lifter necesita acceso a tu fototeca para preparar recursos multimedia para archivar.</string>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 </dict>
 </plist>

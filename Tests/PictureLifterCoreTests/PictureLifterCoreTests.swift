@@ -91,15 +91,44 @@ func offlineMacWaits() async throws {
     #expect(await store.lot(id: lot.id)?.state == .pending)
 }
 
-@Test("pairings require stable identity and can be renamed or revoked")
+@Test("QR pairing persists trusted identity, supports short-code fallback, rename, and revocation")
 func pairingIdentityContract() async throws {
-    let book = PairingBook(); let payload = PairingPayload(macID: "mac", macName: "Studio", publicIdentity: "key")
-    _ = try await book.pair(payload)
+    let fileURL = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).json")
+    defer { try? FileManager.default.removeItem(at: fileURL) }
+    let secrets = InMemoryPairingSecretStore()
+    let invitation = PairingInvitation(macID: "mac", macName: "Studio", publicIdentity: "key", sharedSecret: Data(repeating: 7, count: 32))
+    let qrInvitation = try PairingInvitation(qrPayload: invitation.qrPayload())
+    let book = PairingBook(store: JSONFilePairingStore(fileURL: fileURL), secrets: secrets)
+    _ = try await book.pair(qrInvitation)
     #expect(await book.discovered(id: "mac", identity: "other", reachable: true) == nil)
+    #expect(await book.trustedSecret(for: "mac") == invitation.sharedSecret)
     await book.rename(id: "mac", to: "Archivo")
     #expect(await book.all().first?.name == "Archivo")
+    let reloaded = PairingBook(store: JSONFilePairingStore(fileURL: fileURL), secrets: secrets)
+    #expect(await reloaded.all().first?.name == "Archivo")
     await book.revoke(id: "mac")
     #expect(await book.all().isEmpty)
+
+    let shortBook = PairingBook()
+    _ = try await shortBook.pair(shortCode: invitation.shortCode, invitations: [invitation])
+    #expect(await shortBook.all().count == 1)
+}
+
+@Test("secure envelopes authenticate ciphertext and Bonjour only exposes trusted Macs")
+func secureEnvelopeAndBonjourContract() async throws {
+    let secret = Data(repeating: 8, count: 32)
+    let invitation = PairingInvitation(macID: "mac", macName: "Studio", publicIdentity: "identity", sharedSecret: secret)
+    let book = PairingBook()
+    _ = try await book.pair(invitation)
+    let envelope = try SecureTransferEnvelope.seal(Data("resource".utf8), resourceID: "asset", receiverID: "mac", secret: secret)
+    #expect(try envelope.open(secret: secret) == Data("resource".utf8))
+    var tampered = envelope
+    tampered = SecureTransferEnvelope(receiverID: tampered.receiverID, resourceID: tampered.resourceID, encryptedPayload: tampered.encryptedPayload.dropLast() + Data([0]))
+    #expect(throws: PairingError.authenticationFailed) { try tampered.open(secret: secret) }
+    #expect(await book.discovered(BonjourMacEndpoint(macID: "mac", publicIdentity: "identity", host: "studio.local", port: 443))?.isReachable == true)
+    #expect(await book.discovered(BonjourMacEndpoint(macID: "unknown", publicIdentity: "identity", host: nil, port: nil)) == nil)
+    await book.updateDiscovery([])
+    #expect(await book.all().first?.isReachable == false)
 }
 
 @Test("candidate ranking excludes favorites and newest ninety days by default")
